@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go Fishing - Carrito de Compras</title>
+
+    <link rel="icon" href="https://imgur.com/a/Rc3cnrN">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        /* Variables CSS */
+        :root {
+            --primary-blue: #004a80;   /* Azul Marino Fuerte */
+            --light-blue: #e8f7fd;     /* Fondo celestito muy claro para base */
+            --accent-color: #0077b6;   /* Azul Aqua Vibrante para acentos */
+            --text-color: #333333;     /* Texto gris oscuro */
+            --white: #ffffff;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --shadow-medium: rgba(0, 0, 0, 0.15);
+            --border-color: #e0e0e0; 
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+        }
+
+        /* Estilos base */
+        body { 
+            margin: 0; 
+            font-family: 'Montserrat', sans-serif; 
+            background-color: var(--light-blue); 
+            color: var(--text-color); 
+            line-height: 1.6; 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh; 
+            overflow-x: hidden;
+        }
+
+        /* ================================================= */
+        /* === 1. SPLASH SCREEN & REVELACIÓN (VENTANA) === */
+        /* ================================================= */
+
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--light-blue);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 1;
+            transition: opacity 0.8s ease-out; 
+        }
+
+        .fade-out {
+            opacity: 0 !important;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .splash-text {
+            font-family: 'Playfair Display', serif; 
+            font-size: 2.5em; 
+            font-weight: 700;
+            color: var(--primary-blue);
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+            z-index: 10; 
+            margin-top: 20px;
+        }
+        
+        /* Animación del ícono de carga */
+        .cart-loader {
+            position: relative;
+            font-size: 4em;
+            color: var(--accent-color);
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.1); opacity: 0.8; }
+        }
+        .cart-loader i {
+            animation: pulse 1s infinite alternate;
+        }
+
+        /* Oculta el contenido principal al inicio */
+        .content-hidden .main-header,
+        .content-hidden .cart-container {
+            opacity: 0;
+        }
+
+        /* Keyframes para la animación de "ventana abriéndose" */
+        @keyframes window-open {
+            from {
+                opacity: 0;
+                transform: scale(0.98); 
+            }
+            to {
+                opacity: 1;
+                transform: scale(1); 
+            }
+        }
+
+        /* Aplica la animación al contenido principal */
+        .reveal-content .main-header,
+        .reveal-content .cart-container {
+            animation: window-open 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; 
+        }
+        
+        /* ================================================= */
+        /* === ESTILOS BASE Y CABECERA (sin cambios mayor) === */
+        /* ================================================= */
+
+        .main-header { 
+            background-color: var(--white); 
+            box-shadow: 0 2px 10px var(--shadow-light); 
+            padding: 15px 40px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            position: sticky; top: 0; z-index: 1000; 
+        }
+
+        .animated-text { 
+            margin: 0; font-family: 'Playfair Display', serif; font-size: 2.2em; font-weight: 700; letter-spacing: 1.5px; 
+            color: var(--primary-blue); 
+            display: inline-block; 
+            transition: color 0.3s ease; 
+        }
+        .animated-text:hover { color: var(--accent-color); }
+        .animated-text span { display: inline-block; }
+
+        .main-nav ul { list-style: none; padding: 0; margin: 0; display: flex; }
+        .main-nav li { margin: 0 20px; }
+        .main-nav a { color: var(--text-color); text-decoration: none; font-size: 1.05em; font-weight: 600; padding: 5px 0; position: relative; transition: color 0.3s ease; }
+        .main-nav a::after { content: ''; position: absolute; left: 0; bottom: -5px; width: 0; height: 2px; background-color: var(--accent-color); transition: width 0.3s ease-out; }
+        .main-nav a:hover { color: var(--accent-color); }
+        .main-nav a:hover::after { width: 100%; }
+        .user-actions { display: flex; gap: 25px; }
+        .icon-link { color: var(--primary-blue); text-decoration: none; font-size: 1.6em; position: relative; transition: color 0.3s ease, transform 0.2s ease; }
+        .icon-link:hover { color: var(--accent-color); transform: scale(1.1); }
+        .cart-count { background-color: var(--danger-color); color: var(--white); border-radius: 50%; padding: 3px 7px; font-size: 0.75em; position: absolute; top: -8px; right: -10px; line-height: 1; min-width: 10px; text-align: center; box-shadow: 0 1px 3px var(--shadow-medium); }
+
+
+        /* --- ESTRUCTURA DEL CARRITO --- */
+        .cart-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        .cart-title {
+            font-family: 'Playfair Display', serif; 
+            font-size: 3em; 
+            color: var(--primary-blue); 
+            margin-bottom: 30px; 
+            text-align: center;
+        }
+
+        .cart-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr; 
+            gap: 30px;
+        }
+
+        /* --- 2. ANIMACIÓN DE SELECCIÓN Y ELIMINACIÓN DE PRODUCTOS --- */
+        .cart-items {
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px var(--shadow-light);
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .cart-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 15px; 
+        }
+
+        .cart-table thead th {
+            text-align: left;
+            padding: 15px 10px;
+            font-size: 0.9em;
+            font-weight: 700;
+            color: var(--primary-blue);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .cart-table tbody tr {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: background-color 0.3s ease, opacity 0.5s ease, transform 0.3s ease; /* Transiciones mejoradas */
+            cursor: pointer;
+        }
+
+        /* Animación de "Selección" (Hover) */
+        .cart-table tbody tr:hover {
+            background-color: #f0f0f0;
+            transform: translateY(-2px); /* Ligero levantamiento */
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Animación de "Eliminación" */
+        .cart-table tbody tr.removing {
+            opacity: 0;
+            transform: translateX(-50px) scale(0.8); /* Desplazamiento dramático */
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .cart-table td {
+            padding: 15px 10px;
+            vertical-align: middle;
+        }
+
+        .product-info-cell {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .product-info-cell img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: var(--text-color);
+            margin: 0;
+            font-size: 1.05em;
+        }
+
+        .quantity-control input {
+            width: 50px;
+            padding: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            transition: border-color 0.3s ease;
+        }
+
+        .quantity-control input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        /* Animación para el parpadeo de precios actualizados */
+        @keyframes highlightChange {
+            0% { background-color: var(--accent-color); color: var(--white); padding: 5px; border-radius: 4px; }
+            50% { background-color: transparent; color: var(--text-color); padding: 0; border-radius: 0; }
+            100% { background-color: transparent; color: var(--text-color); }
+        }
+
+        .highlight-animation {
+            animation: highlightChange 0.8s ease-out;
+        }
+
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        .remove-btn:hover {
+            color: #a71d2a;
+            transform: scale(1.1);
+        }
+
+        /* --- RESUMEN Y CHECKOUT --- */
+        .cart-summary {
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px var(--shadow-light);
+            padding: 30px;
+            height: fit-content;
+        }
+
+        .summary-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--primary-blue);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .summary-row.total {
+            font-size: 1.5em;
+            font-weight: 800;
+            color: var(--accent-color);
+            padding-top: 15px;
+            border-top: 2px solid var(--border-color);
+            margin-top: 20px;
+        }
+
+        /* --- 3. ANIMACIÓN DE COMPLETAR PAGO --- */
+        .checkout-btn {
+            width: 100%;
+            padding: 18px;
+            margin-top: 30px;
+            background-color: var(--success-color);
+            color: var(--white);
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 10px rgba(40, 167, 69, 0.4);
+        }
+
+        .checkout-btn:hover:not(.processing):not(.success) {
+            background-color: #1e7e34;
+            transform: scale(1.02);
+        }
+
+        /* Estado de Procesamiento */
+        .checkout-btn.processing {
+            background-color: var(--accent-color); /* Azul de carga */
+            pointer-events: none;
+            cursor: wait;
+            animation: pulse-checkout 1s infinite alternate;
+        }
+        
+        @keyframes pulse-checkout {
+            0% { transform: scale(1); box-shadow: 0 4px 10px rgba(0, 119, 182, 0.5); }
+            100% { transform: scale(1.02); box-shadow: 0 6px 15px rgba(0, 119, 182, 0.8); }
+        }
+
+        /* Estado de Éxito */
+        .checkout-btn.success {
+            background-color: #00a651; /* Un verde más brillante */
+            pointer-events: none;
+            cursor: default;
+            animation: none;
+            transform: scale(1);
+        }
+
+
+        /* --- MENSAJE DE CARRITO VACÍO --- */
+        .empty-cart {
+            text-align: center;
+            padding: 80px 20px;
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px var(--shadow-light);
+            margin-top: 30px;
+            display: none; 
+        }
+
+        .empty-cart.active {
+            display: block;
+        }
+
+        .empty-cart i {
+            font-size: 4em;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+
+        .continue-shopping-btn {
+            padding: 12px 25px;
+            background-color: var(--accent-color);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+
+        .continue-shopping-btn:hover {
+            background-color: #005f93;
+        }
+
+        /* --- RESPONSIVIDAD (sin cambios) --- */
+        @media (max-width: 992px) {
+            .main-header { padding: 15px 20px; }
+            .cart-container { margin: 20px auto; padding: 10px; }
+            .cart-grid {
+                grid-template-columns: 1fr; 
+            }
+            .cart-items { padding: 10px; }
+            .cart-title { font-size: 2.2em; }
+            .cart-table thead { display: none; } 
+            .cart-table, .cart-table tbody, .cart-table tr, .cart-table td {
+                display: block;
+                width: 100%;
+            }
+            .cart-table tr { margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;}
+            .cart-table td { text-align: right !important; padding: 5px 10px; border-bottom: none;}
+            
+            .cart-table td::before {
+                content: attr(data-label); 
+                float: left;
+                font-weight: bold;
+                text-transform: uppercase;
+                color: var(--primary-blue);
+                font-size: 0.9em;
+            }
+            .product-info-cell { justify-content: flex-end; }
+            .product-info-cell .product-name { width: 100%; text-align: right; }
+            .product-info-cell img { display: none; } 
+            
+            .quantity-control { text-align: right; }
+            .remove-btn { float: right; margin-top: -30px; margin-right: -10px;}
+        }
+
+    </style>
+</head>
+<body class="content-hidden"> <div id="splash-screen">
+        <div class="cart-loader">
+            <i class="fas fa-shopping-cart"></i>
+        </div>
+        <h1 class="splash-text">Cargando tu carrito...</h1>
+    </div>
+
+    <header class="main-header">
+        <div class="logo">
+            <h1 class="animated-text">
+                <span>G</span><span>o</span><span> </span><span>F</span><span>i</span><span>s</span><span>h</span><span>i</span><span>n</span><span>g</span>
+            </h1>
+        </div>
+        
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index2.html">Inicio</a></li>
+                <li><a href="productos.html">Productos</a></li>
+                <li><a href="ofertas.html">Ofertas</a></li>
+                <li><a href="contacto.html">Contacto</a></li>
+            </ul>
+        </nav>
+        
+        <div class="user-actions">
+            <a href="login.html" class="icon-link" title="Iniciar Sesión / Registrarse">
+                <i class="fas fa-user"></i>
+            </a>
+            
+            <a href="carrito.html" class="icon-link" title="Carrito de Compras">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count" id="cart-item-count">2</span>
+            </a>
+        </div>
+    </header>
+    
+    <main class="cart-container">
+        <h2 class="cart-title">Tu Carrito de Compras</h2>
+
+        <div class="cart-grid" id="cart-content">
+            
+            <section class="cart-items">
+                
+                <table class="cart-table" id="cart-table-body">
+                    <thead>
+                        <tr>
+                            <th style="width: 40%;">Producto</th>
+                            <th style="width: 15%;">Precio</th>
+                            <th style="width: 20%;">Cantidad</th>
+                            <th style="width: 15%;">Total</th>
+                            <th style="width: 10%;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-product-id="1" data-price="199.99">
+                            <td data-label="Producto">
+                                <div class="product-info-cell">
+                                    <img src="https://via.placeholder.com/70x70/004a80/ffffff?text=Ca%C3%B1a" alt="Caña Ultimate">
+                                    <p class="product-name">Caña de Pescar Ultimate Pro Series</p>
+                                </div>
+                            </td>
+                            <td data-label="Precio" class="product-price">$199.99</td>
+                            <td data-label="Cantidad">
+                                <div class="quantity-control">
+                                    <input type="number" value="1" min="1" max="10" class="product-quantity">
+                                </div>
+                            </td>
+                            <td data-label="Total" class="product-total-price">$199.99</td>
+                            <td>
+                                <button class="remove-btn" title="Eliminar Producto"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        </tr>
+
+                        <tr data-product-id="2" data-price="129.50">
+                            <td data-label="Producto">
+                                <div class="product-info-cell">
+                                    <img src="https://via.placeholder.com/70x70/0077b6/ffffff?text=Carrete" alt="Carrete AquaFlow">
+                                    <p class="product-name">Carrete AquaFlow GT2000</p>
+                                </div>
+                            </td>
+                            <td data-label="Precio" class="product-price">$129.50</td>
+                            <td data-label="Cantidad">
+                                <div class="quantity-control">
+                                    <input type="number" value="1" min="1" max="10" class="product-quantity">
+                                </div>
+                            </td>
+                            <td data-label="Total" class="product-total-price">$129.50</td>
+                            <td>
+                                <button class="remove-btn" title="Eliminar Producto"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+                
+            </section>
+
+            <aside class="cart-summary">
+                <h3 class="summary-title">Resumen del Pedido</h3>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="subtotal">$329.49</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span>Envío Estimado</span>
+                    <span id="shipping">$15.00</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Impuestos (IVA)</span>
+                    <span id="tax">$30.00</span>
+                </div>
+                
+                <div class="summary-row total">
+                    <span>Total Final</span>
+                    <span id="final-total">$374.49</span>
+                </div>
+
+                <button class="checkout-btn">
+                    Proceder al Pago <i class="fas fa-arrow-right"></i>
+                </button>
+                
+                <p style="text-align: center; font-size: 0.9em; margin-top: 15px; color: #666;">
+                    Los precios incluyen IVA. El envío se calcula en la siguiente pantalla.
+                </p>
+
+            </aside>
+
+        </div>
+
+        <div class="empty-cart" id="empty-cart-message">
+            <i class="fas fa-shopping-basket"></i>
+            <h3>¡Tu carrito está vacío!</h3>
+            <p>Parece que aún no has añadido nada. ¡Vamos a pescar algunas ofertas!</p>
+            <a href="productos.html" class="continue-shopping-btn">Ver Productos</a>
+        </div>
+
+    </main>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cartTableBody = document.getElementById('cart-table-body');
+            const subtotalSpan = document.getElementById('subtotal');
+            const shippingSpan = document.getElementById('shipping');
+            const taxSpan = document.getElementById('tax');
+            const finalTotalSpan = document.getElementById('final-total');
+            const cartItemCount = document.getElementById('cart-item-count');
+            const emptyCartMessage = document.getElementById('empty-cart-message');
+            const cartContent = document.getElementById('cart-content');
+            const checkoutBtn = document.querySelector('.checkout-btn');
+
+            const TAX_RATE = 0.08; 
+            const SHIPPING_COST = 15.00; 
+            const SPLASH_DURATION = 2000; // 2 segundos de carga
+            const REVEAL_DURATION = 800;  // Duración de la animación de revelación
+
+            /* ======================================= */
+            /* === 1. LÓGICA DE SPLASH Y REVELACIÓN === */
+            /* ======================================= */
+            const splashScreen = document.getElementById('splash-screen');
+            const body = document.body;
+
+            setTimeout(() => {
+                splashScreen.classList.add('fade-out');
+            }, SPLASH_DURATION); 
+
+            setTimeout(() => {
+                // Remueve la clase que oculta el contenido
+                body.classList.remove('content-hidden');
+                // Añade la clase que dispara la animación de "ventana abierta"
+                body.classList.add('reveal-content');
+
+                // Elimina el splash del DOM después de que la transición termine
+                setTimeout(() => {
+                    if(splashScreen.parentNode) {
+                        splashScreen.parentNode.removeChild(splashScreen);
+                    }
+                }, REVEAL_DURATION); 
+
+            }, SPLASH_DURATION + 100); 
+
+            /* ====================================== */
+            /* === 2. LÓGICA DEL CARRITO DINÁMICO === */
+            /* ====================================== */
+            function formatCurrency(value) {
+                return '$' + value.toFixed(2);
+            }
+
+            function updateCartSummary() {
+                let subtotal = 0;
+                let itemCount = 0;
+
+                document.querySelectorAll('#cart-table-body tr').forEach(row => {
+                    // Solo contar filas que no están en proceso de ser removidas
+                    if (!row.classList.contains('removing')) { 
+                        const price = parseFloat(row.dataset.price);
+                        const quantityInput = row.querySelector('.product-quantity');
+                        const quantity = parseInt(quantityInput.value);
+                        const productTotalPriceElement = row.querySelector('.product-total-price');
+                        
+                        const itemTotal = price * quantity;
+                        productTotalPriceElement.textContent = formatCurrency(itemTotal);
+                        subtotal += itemTotal;
+                        itemCount++;
+                    }
+                });
+
+                const tax = subtotal * TAX_RATE;
+                const shipping = subtotal > 0 ? SHIPPING_COST : 0; 
+                const finalTotal = subtotal + tax + shipping;
+
+                // Animación de parpadeo para los cambios en el resumen
+                function animateValue(element, newValue) {
+                    // Quitamos la animación antes de verificar si el valor cambió para que se pueda disparar de nuevo
+                    element.classList.remove('highlight-animation'); 
+                    
+                    const oldValue = parseFloat(element.textContent.replace('$', ''));
+                    if (Math.abs(oldValue - newValue) > 0.001) { // Usar pequeña tolerancia para flotantes
+                        element.classList.add('highlight-animation');
+                        setTimeout(() => {
+                            element.classList.remove('highlight-animation');
+                        }, 800); 
+                    }
+                    element.textContent = formatCurrency(newValue);
+                }
+
+                animateValue(subtotalSpan, subtotal);
+                animateValue(shippingSpan, shipping);
+                animateValue(taxSpan, tax);
+                animateValue(finalTotalSpan, finalTotal);
+                
+                cartItemCount.textContent = itemCount;
+
+                // Mostrar/Ocultar carrito vacío
+                if (itemCount === 0) {
+                    cartContent.style.display = 'none';
+                    emptyCartMessage.classList.add('active');
+                } else {
+                    cartContent.style.display = 'grid';
+                    emptyCartMessage.classList.remove('active');
+                }
+            }
+
+            // Manejador de cambio de cantidad
+            cartTableBody.addEventListener('change', function(event) {
+                if (event.target.classList.contains('product-quantity')) {
+                    const input = event.target;
+                    input.value = Math.max(1, parseInt(input.value) || 1); 
+                    updateCartSummary();
+                }
+            });
+
+            // Manejador de eliminación de producto
+            cartTableBody.addEventListener('click', function(event) {
+                if (event.target.closest('.remove-btn')) {
+                    const row = event.target.closest('tr');
+                    if (row) {
+                        row.classList.add('removing'); // Dispara la animación de eliminación
+                        
+                        // Espera a que termine la animación (0.5s) antes de eliminar y actualizar
+                        setTimeout(() => {
+                            row.remove();
+                            updateCartSummary(); 
+                        }, 500); 
+                    }
+                }
+            });
+            
+            /* ======================================= */
+            /* === 3. LÓGICA DE COMPLETAR PAGO (ANIMACIÓN) === */
+            /* ======================================= */
+            checkoutBtn.addEventListener('click', function(event) {
+                event.preventDefault();
+                
+                if (parseInt(cartItemCount.textContent) === 0) {
+                    alert('El carrito está vacío. Por favor, añade productos antes de pagar.');
+                    return;
+                }
+
+                const originalText = 'Proceder al Pago <i class="fas fa-arrow-right"></i>';
+                
+                checkoutBtn.classList.add('processing');
+                checkoutBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Completando Pago...';
+
+                // Simulación de proceso de pago (3 segundos)
+                setTimeout(() => {
+                    checkoutBtn.classList.remove('processing');
+                    checkoutBtn.classList.add('success');
+                    checkoutBtn.innerHTML = '<i class="fas fa-check-circle"></i> ¡Pago Exitoso!';
+                    
+                    // Opcional: Eliminar los productos del carrito después del pago simulado
+                    document.querySelectorAll('#cart-table-body tr').forEach(row => row.remove());
+                    updateCartSummary(); // Esto mostrará el mensaje de carrito vacío
+
+                    // Restaurar botón después de un tiempo
+                    setTimeout(() => {
+                        checkoutBtn.classList.remove('success');
+                        checkoutBtn.innerHTML = originalText;
+                    }, 3000);
+
+                }, 3000); 
+            });
+
+
+            // Inicializar el carrito al cargar la página (después del splash)
+            // No llamamos a updateCartSummary() aquí, ya que el splash screen oculta el contenido.
+            // La llamada se hace implícitamente en el DOMContentLoaded para asegurar que los datos
+            // iniciales (hardcodeados) son correctos antes de cualquier interacción.
+            updateCartSummary();
+        });
+    </script>
+</body>
+</html>

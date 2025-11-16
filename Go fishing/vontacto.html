@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go Fishing - Contacto Profesional</title>
+
+    <link rel="icon" href="https://imgur.com/a/Rc3cnrN">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        /* Variables CSS */
+        :root {
+            --primary-blue: #004a80;   /* Azul Marino Fuerte */
+            --light-blue: #e8f7fd;     /* Fondo celestito muy claro para base */
+            --accent-color: #0077b6;   /* Azul Aqua Vibrante para acentos */
+            --text-color: #333333;     /* Texto gris oscuro */
+            --white: #ffffff;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --shadow-medium: rgba(0, 0, 0, 0.15);
+            --border-color: #e0e0e0; 
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --map-color: #a0c4ff; /* Color para el placeholder del mapa */
+        }
+
+        /* Estilos base */
+        body { 
+            margin: 0; 
+            font-family: 'Montserrat', sans-serif; 
+            background-color: var(--light-blue); 
+            color: var(--text-color); 
+            line-height: 1.6; 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh; 
+            overflow-x: hidden;
+        }
+
+        /* ================================================= */
+        /* === 1. SPLASH SCREEN & REVELACIÓN === */
+        /* ================================================= */
+        #splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--light-blue); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+            opacity: 1; transition: opacity 0.8s ease-out; 
+        }
+        .fade-out { opacity: 0 !important; visibility: hidden; pointer-events: none; }
+        .splash-text { 
+            font-family: 'Playfair Display', serif; font-size: 2.5em; font-weight: 700;
+            color: var(--primary-blue); text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2); margin-top: 20px; 
+        }
+        .contact-loader { position: relative; font-size: 4em; color: var(--accent-color); }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .contact-loader i { animation: spin 1.5s linear infinite; }
+        
+        .content-hidden .main-header, .content-hidden .contact-container { opacity: 0; }
+        @keyframes window-open { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        .reveal-content .main-header, .reveal-content .contact-container { animation: window-open 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+        
+        /* ================================================= */
+        /* === ESTILOS BASE Y CABECERA (Consistencia) === */
+        /* ================================================= */
+        .main-header { 
+            background-color: var(--white); box-shadow: 0 2px 10px var(--shadow-light); 
+            padding: 15px 40px; display: flex; justify-content: space-between; 
+            align-items: center; position: sticky; top: 0; z-index: 1000; 
+        }
+        .animated-text { font-family: 'Playfair Display', serif; font-size: 2.2em; font-weight: 700; letter-spacing: 1.5px; color: var(--primary-blue); transition: color 0.3s ease; }
+        .animated-text:hover { color: var(--accent-color); }
+        .main-nav ul { list-style: none; padding: 0; margin: 0; display: flex; }
+        .main-nav li { margin: 0 20px; }
+        .main-nav a { color: var(--text-color); text-decoration: none; font-size: 1.05em; font-weight: 600; padding: 5px 0; position: relative; transition: color 0.3s ease; }
+        .main-nav a::after { content: ''; position: absolute; left: 0; bottom: -5px; width: 0; height: 2px; background-color: var(--accent-color); transition: width 0.3s ease-out; }
+        .main-nav a:hover { color: var(--accent-color); }
+        .main-nav a:hover::after { width: 100%; }
+        .user-actions { display: flex; gap: 25px; }
+        .icon-link { color: var(--primary-blue); text-decoration: none; font-size: 1.6em; position: relative; transition: color 0.3s ease, transform 0.2s ease; }
+        .icon-link:hover { color: var(--accent-color); transform: scale(1.1); }
+        .cart-count { background-color: var(--danger-color); color: var(--white); border-radius: 50%; padding: 3px 7px; font-size: 0.75em; position: absolute; top: -8px; right: -10px; line-height: 1; min-width: 10px; text-align: center; box-shadow: 0 1px 3px var(--shadow-medium); }
+
+
+        /* ================================================= */
+        /* === 2. ESTILOS DE LA SECCIÓN DE CONTACTO === */
+        /* ================================================= */
+        
+        .contact-container {
+            max-width: 1100px;
+            margin: 60px auto;
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        .contact-title {
+            font-family: 'Playfair Display', serif; 
+            font-size: 3.2em; 
+            color: var(--primary-blue); 
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .contact-subtitle {
+            text-align: center;
+            font-size: 1.1em;
+            color: var(--text-color);
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        .contact-content {
+            display: flex;
+            gap: 40px;
+            background-color: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px var(--shadow-medium);
+            overflow: hidden;
+            padding: 40px;
+        }
+
+        .contact-info {
+            flex: 1;
+            padding-right: 20px;
+        }
+        
+        .info-block {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .info-block i {
+            font-size: 1.8em;
+            color: var(--accent-color);
+            margin-right: 15px;
+            width: 30px;
+            text-align: center;
+        }
+        .info-block h4 {
+            font-size: 1.2em;
+            color: var(--primary-blue);
+            margin: 0;
+            font-weight: 700;
+        }
+        .info-block p {
+            margin: 2px 0 0 0;
+            font-size: 0.95em;
+        }
+
+        /* Formulario */
+        .contact-form {
+            flex: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary-blue);
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: 'Montserrat', sans-serif; 
+            box-sizing: border-box;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 8px rgba(0, 119, 182, 0.2);
+            outline: none;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--accent-color);
+            color: var(--white);
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            background-color: #006699;
+            transform: scale(1.01);
+        }
+
+        /* Mapa Placeholder */
+        .map-section {
+            margin-top: 50px;
+            background-color: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px var(--shadow-light);
+            overflow: hidden;
+        }
+        
+        .map-placeholder {
+            width: 100%;
+            height: 350px;
+            background-color: var(--map-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            color: var(--primary-blue);
+            font-weight: 700;
+        }
+        
+        /* Mensaje de éxito (oculto por defecto) */
+        #success-message {
+            text-align: center;
+            padding: 15px;
+            background-color: var(--success-color);
+            color: var(--white);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+
+        /* ================================================= */
+        /* === RESPONSIVIDAD === */
+        /* ================================================= */
+        @media (max-width: 992px) {
+            .contact-content {
+                flex-direction: column;
+                padding: 30px;
+                gap: 30px;
+            }
+            .contact-info {
+                padding-right: 0;
+            }
+        }
+        @media (max-width: 768px) {
+            .contact-title { font-size: 2.5em; }
+            .contact-container { margin: 30px auto; padding: 10px; }
+            .map-placeholder { height: 250px; }
+        }
+    </style>
+</head>
+<body class="content-hidden">
+
+    <div id="splash-screen">
+        <div class="contact-loader">
+            <i class="fas fa-headset"></i> </div>
+        <h1 class="splash-text">Conectando con nuestro equipo...</h1>
+    </div>
+
+    <header class="main-header">
+        <div class="logo">
+            <h1 class="animated-text">
+                <span>G</span><span>o</span><span> </span><span>F</span><span>i</span><span>s</span><span>h</span><span>i</span><span>n</span><span>g</span>
+            </h1>
+        </div>
+        
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="productos.html">Productos</a></li>
+                <li><a href="ofertas.html">Ofertas</a></li>
+                <li><a href="contacto.html">Contacto</a></li>
+            </ul>
+        </nav>
+        
+        <div class="user-actions">
+            <a href="login.html" class="icon-link" title="Iniciar Sesión / Registrarse">
+                <i class="fas fa-user"></i>
+            </a>
+            
+            <a href="carrito.html" class="icon-link" title="Carrito de Compras">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count">2</span> 
+            </a>
+        </div>
+    </header>
+    
+    <main class="contact-container">
+        <h2 class="contact-title">¡Hablemos de Pesca!</h2>
+        <p class="contact-subtitle">Estamos listos para ayudarte con tus pedidos, consultas técnicas o sugerencias.</p>
+
+        <div class="contact-content">
+            
+            <div class="contact-info">
+                <h3>Información de Contacto</h3>
+                <p>Nuestro equipo de soporte está disponible de Lunes a Viernes, de 9:00 a 18:00.</p>
+                
+                <div class="info-block">
+                    <i class="fas fa-phone-alt"></i>
+                    <div>
+                        <h4>Teléfono</h4>
+                        <p>+51 987 654 321</p>
+                    </div>
+                </div>
+
+                <div class="info-block">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <h4>Email</h4>
+                        <p>soporte@gofishing.com</p>
+                    </div>
+                </div>
+
+                <div class="info-block">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div>
+                        <h4>Ubicación Principal</h4>
+                        <p>Av. Del Mar 123, Distrito de Pesca Mayor, Lima</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-form">
+                <h3>Envíanos un Mensaje</h3>
+                <div id="success-message">
+                    <i class="fas fa-check-circle"></i> ¡Mensaje enviado con éxito! Te responderemos pronto.
+                </div>
+                <form id="contactForm" onsubmit="return handleFormSubmit(event)">
+                    <div class="form-group">
+                        <label for="name">Nombre Completo *</label>
+                        <input type="text" id="name" name="name" required placeholder="Ej: Juan Pérez">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" required placeholder="ejemplo@correo.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subject">Asunto</label>
+                        <input type="text" id="subject" name="subject" placeholder="Ej: Consulta sobre cañas Pro Master">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Mensaje *</label>
+                        <textarea id="message" name="message" required placeholder="Escribe tu consulta aquí..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <i class="fas fa-paper-plane"></i> Enviar Mensaje
+                    </button>
+                </form>
+            </div>
+            
+        </div>
+        
+        <div class="map-section">
+            <h3 style="padding: 20px; margin: 0; text-align: center; background-color: var(--primary-blue); color: var(--white); border-radius: 15px 15px 0 0;">Nuestra Tienda Principal</h3>
+            <div class="map-placeholder">
+                [Espacio para Google Maps Embed]
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        // Función para manejar el envío del formulario (simulado)
+        function handleFormSubmit(event) {
+            event.preventDefault(); // Detiene el envío real del formulario
+
+            const form = document.getElementById('contactForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const successMessage = document.getElementById('success-message');
+            
+            // 1. Desactivar botón y cambiar texto
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+            submitBtn.disabled = true;
+            submitBtn.style.backgroundColor = 'gray';
+
+            // 2. Simular el envío (ej: 2 segundos)
+            setTimeout(() => {
+                // Mostrar mensaje de éxito
+                successMessage.style.display = 'block';
+                form.reset(); // Limpiar formulario
+
+                // 3. Restaurar botón después de un tiempo
+                setTimeout(() => {
+                    successMessage.style.display = 'none';
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar Mensaje';
+                    submitBtn.disabled = false;
+                    submitBtn.style.backgroundColor = 'var(--accent-color)';
+                }, 3000); 
+
+            }, 2000); // 2 segundos de simulación de envío
+
+            return false; // Evita el submit por defecto
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            /* ======================================= */
+            /* === LÓGICA DE SPLASH Y REVELACIÓN === */
+            /* ======================================= */
+            const splashScreen = document.getElementById('splash-screen');
+            const body = document.body;
+            const SPLASH_DURATION = 1800; 
+            const REVEAL_DURATION = 800;  
+
+            // Ocultar Splash
+            setTimeout(() => {
+                splashScreen.classList.add('fade-out');
+            }, SPLASH_DURATION); 
+
+            // Revelar Contenido con animación de "ventana"
+            setTimeout(() => {
+                body.classList.remove('content-hidden');
+                body.classList.add('reveal-content');
+
+                setTimeout(() => {
+                    if(splashScreen.parentNode) {
+                        splashScreen.parentNode.removeChild(splashScreen);
+                    }
+                }, REVEAL_DURATION); 
+
+            }, SPLASH_DURATION + 100); 
+
+        });
+    </script>
+</body>
+</html>

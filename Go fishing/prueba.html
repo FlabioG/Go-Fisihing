@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go Fishing - La tienda de pesca líder | Inicio</title>
+
+    <link rel="icon" href="https://imgur.com/a/Rc3cnrN">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        /* Variables CSS (Colores intensificados, profesionales y limpios) */
+        :root {
+            --primary-blue: #004a80;   /* Azul Marino Fuerte */
+            --light-blue: #e8f7fd;     /* Fondo celestito muy claro para base */
+            --accent-color: #0077b6;   /* Azul Aqua Vibrante para acentos */
+            --text-color: #333333;     /* Texto gris oscuro */
+            --white: #ffffff;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --shadow-medium: rgba(0, 0, 0, 0.15);
+            --border-color: #e0e0e0; 
+        }
+
+        /* Estilos básicos y Encabezado */
+        body { 
+            margin: 0; 
+            font-family: 'Montserrat', sans-serif; 
+            background-color: var(--light-blue); /* Base azul clara */
+            
+            /* --- FONDO DE PESCADITOS --- */
+            background-image: url('https://i.pinimg.com/originals/cf/40/0e/cf400ed10d2897cd18762def1d775a7f.gif'); 
+            background-repeat: repeat; 
+            /* ------------------------------------- */
+
+            color: var(--text-color); 
+            line-height: 1.6; 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh; 
+            overflow-x: hidden;
+        }
+
+        /* ========================================= */
+        /* === ESTILOS SPLASH SCREEN (SIN CAMBIOS) === */
+        /* ========================================= */
+
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--light-blue); /* Fondo celeste */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease-out; 
+            opacity: 1;
+            overflow: hidden; 
+        }
+
+        .fade-out {
+            opacity: 0 !important;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .fish-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden; 
+        }
+
+        /* Estilo base de los "peces" (formas abstractas) */
+        .fish {
+            position: absolute;
+            width: 50px; /* Tamaño del pez */
+            height: 25px;
+            background-color: var(--primary-blue);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; /* Forma elíptica de pez */
+            animation: swim linear infinite;
+            opacity: 0.8;
+            filter: blur(0.5px); 
+            transform-origin: center center; 
+        }
+
+        /* Cola del pez */
+        .fish::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -15px; 
+            width: 0;
+            height: 0;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            border-right: 15px solid var(--primary-blue); 
+            transform: translateY(-50%);
+        }
+
+        /* Animación de nado - Más suave y con rotación */
+        @keyframes swim {
+            0% { transform: translateX(-100px); } 
+            49.99% { transform: translateX(calc(100vw + 100px)); } 
+            50% { transform: translateX(calc(100vw + 100px)) scaleX(-1); } 
+            99.99% { transform: translateX(-100px) scaleX(-1); } 
+            100% { transform: translateX(-100px) scaleX(1); } 
+        }
+        
+        /* Configuraciones específicas para cada pez */
+        .fish:nth-child(1) { top: 15%; left: -80px; animation-duration: 9s; background-color: var(--primary-blue); animation-delay: 0s; }
+        .fish:nth-child(1)::after { border-right-color: var(--primary-blue); }
+
+        .fish:nth-child(2) { top: 35%; left: -120px; animation-duration: 11s; background-color: var(--accent-color); animation-delay: -2s; width: 60px; height: 30px; }
+        .fish:nth-child(2)::after { border-right-color: var(--accent-color); left: -18px; border-right-width: 18px; }
+
+        .fish:nth-child(3) { top: 60%; left: -60px; animation-duration: 8s; background-color: #4CAF50; animation-delay: -5s; }
+        .fish:nth-child(3)::after { border-right-color: #4CAF50; }
+
+        .fish:nth-child(4) { top: 80%; left: -150px; animation-duration: 13s; background-color: #FF9800; animation-delay: -3s; width: 70px; height: 35px; }
+        .fish:nth-child(4)::after { border-right-color: #FF9800; left: -20px; border-right-width: 20px; }
+
+        /* Logo de la web en el centro */
+        .splash-logo {
+            font-family: 'Playfair Display', serif; 
+            font-size: 4.5em; 
+            font-weight: 900;
+            color: var(--primary-blue);
+            text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.3);
+            z-index: 10; 
+            position: relative;
+            animation: pulsate 2s infinite ease-in-out alternate; 
+        }
+
+        /* Animación para el logo */
+        @keyframes pulsate {
+            0% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(1.05); opacity: 1; }
+        }
+
+        /* ========================================= */
+        /* === ESTILOS NUEVOS PARA REVELACIÓN DE CONTENIDO === */
+        /* ========================================= */
+
+        /* 1. Oculta el contenido principal al inicio (mientras se muestra el splash) */
+        .content-hidden .main-header,
+        .content-hidden .main-content,
+        .content-hidden .floating-video {
+            opacity: 0;
+        }
+
+        /* 2. Keyframes para la animación de "ventana abriéndose" (scale up y fade in) */
+        @keyframes window-open {
+            from {
+                opacity: 0;
+                transform: scale(0.95); /* Inicia un poco más pequeño */
+            }
+            to {
+                opacity: 1;
+                transform: scale(1); /* Termina en tamaño normal */
+            }
+        }
+
+        /* 3. Aplica la animación al contenido cuando la clase 'reveal-content' está activa */
+        .reveal-content .main-header,
+        .reveal-content .main-content,
+        .reveal-content .floating-video {
+            animation: window-open 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; /* Curva de animación más suave */
+        }
+        
+        /* Retraso para el video flotante */
+        .reveal-content .floating-video {
+            animation-delay: 0.1s; /* Para que aparezca un poco después que el contenido principal */
+        }
+        
+        /* ========================================= */
+        /* === ESTILOS DE CABECERA Y CUERPO === */
+        /* ========================================= */
+
+        .main-header { 
+            background-color: var(--white); 
+            box-shadow: 0 2px 10px var(--shadow-light); 
+            padding: 15px 40px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            position: sticky; top: 0; z-index: 1000; 
+        }
+        
+        /* --- Animación del Logo TIPO OLA --- */
+        .animated-text { 
+            margin: 0; font-family: 'Playfair Display', serif; font-size: 2.2em; font-weight: 700; letter-spacing: 1.5px; 
+            color: var(--primary-blue); 
+            display: inline-block; 
+            transition: color 0.3s ease; 
+        }
+        .animated-text:hover { color: var(--accent-color); }
+
+        .animated-text span {
+            display: inline-block;
+            position: relative;
+            animation: wave 1.5s infinite ease-in-out;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); } 
+        }
+        /* Asignar retrasos para el efecto de ola */
+        .animated-text span:nth-child(1) { animation-delay: 0.0s; }
+        .animated-text span:nth-child(2) { animation-delay: 0.05s; }
+        .animated-text span:nth-child(3) { animation-delay: 0.1s; }
+        .animated-text span:nth-child(4) { animation-delay: 0.15s; }
+        .animated-text span:nth-child(5) { animation-delay: 0.2s; }
+        .animated-text span:nth-child(6) { animation-delay: 0.25s; }
+        .animated-text span:nth-child(7) { animation-delay: 0.3s; }
+        .animated-text span:nth-child(8) { animation-delay: 0.35s; }
+        .animated-text span:nth-child(9) { animation-delay: 0.4s; }
+        .animated-text span:nth-child(10) { animation-delay: 0.45s; }
+
+        /* Navegación y Acciones */
+        .main-nav ul { list-style: none; padding: 0; margin: 0; display: flex; }
+        .main-nav li { margin: 0 20px; }
+        .main-nav a { color: var(--text-color); text-decoration: none; font-size: 1.05em; font-weight: 600; padding: 5px 0; position: relative; transition: color 0.3s ease; }
+        .main-nav a::after { content: ''; position: absolute; left: 0; bottom: -5px; width: 0; height: 2px; background-color: var(--accent-color); transition: width 0.3s ease-out; }
+        .main-nav a:hover { color: var(--accent-color); }
+        .main-nav a:hover::after { width: 100%; }
+        .user-actions { display: flex; gap: 25px; }
+        .icon-link { color: var(--primary-blue); text-decoration: none; font-size: 1.6em; position: relative; transition: color 0.3s ease, transform 0.2s ease; }
+        .icon-link:hover { color: var(--accent-color); transform: scale(1.1); }
+        .cart-count { background-color: #dc3545; color: var(--white); border-radius: 50%; padding: 3px 7px; font-size: 0.75em; position: absolute; top: -8px; right: -10px; line-height: 1; min-width: 10px; text-align: center; box-shadow: 0 1px 3px var(--shadow-medium); }
+
+
+        /* --- CUERPO DE PÁGINA --- */
+        .main-content {
+            max-width: 1300px; margin: 0 auto; padding: 20px 40px; flex-grow: 1;
+        }
+
+        /* Hero Section (Banner) */
+        .hero-banner {
+            background-color: var(--primary-blue); color: var(--white); padding: 60px 50px; border-radius: 12px; text-align: center; margin-bottom: 40px; box-shadow: 0 8px 25px var(--shadow-medium); opacity: 0; transform: translateY(20px); animation: fadeInSlide 1s forwards ease-out; position: relative; overflow: hidden;
+            background-image: url('https://via.placeholder.com/1300x400/004a80/ffffff?text=Tu+Pr%C3%B3xima+Gran+Captura'); 
+            background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 350px; 
+        }
+        .hero-banner::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.4); border-radius: 12px; }
+        .hero-banner h2, .hero-banner p, .call-to-action { z-index: 1; } 
+
+        @keyframes fadeInSlide { to { opacity: 1; transform: translateY(0); } }
+
+        .hero-banner h2 { font-family: 'Playfair Display', serif; font-size: 3.5em; margin-bottom: 10px; font-weight: 900; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .hero-banner p { font-size: 1.2em; opacity: 0.9; max-width: 800px; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+
+        .call-to-action {
+            display: inline-block; padding: 18px 40px; margin-top: 25px; background-color: var(--accent-color); color: var(--white); text-decoration: none; border-radius: 50px; font-size: 1.2em; font-weight: 700; transition: background-color 0.3s ease, transform 0.2s ease; box-shadow: 0 4px 10px rgba(0, 119, 182, 0.4);
+        }
+
+        .call-to-action:hover {
+            background-color: var(--white); color: var(--primary-blue); transform: scale(1.03); box-shadow: 0 6px 15px var(--shadow-medium);
+        }
+
+        /* Títulos de Sección */
+        .section-title {
+            font-family: 'Playfair Display', serif; font-size: 2.5em; color: var(--primary-blue); text-align: center; margin-top: 50px; margin-bottom: 30px; position: relative;
+        }
+        .section-title::after {
+            content: ''; display: block; width: 80px; height: 4px; background-color: var(--accent-color); margin: 10px auto 0; border-radius: 2px;
+        }
+
+        /* Grid de Categorías y Productos */
+        .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-bottom: 50px; }
+        .category-card { background-color: var(--white); border-radius: 12px; box-shadow: 0 4px 15px var(--shadow-light); text-align: center; padding: 30px 20px; transition: transform 0.3s ease, box-shadow 0.3s ease; text-decoration: none; color: var(--text-color); border: 1px solid var(--border-color); }
+        .category-card:hover { transform: translateY(-8px); box-shadow: 0 12px 25px var(--shadow-medium); border-color: var(--accent-color); }
+        .category-card i { font-size: 4em; color: var(--primary-blue); margin-bottom: 15px; }
+        .category-card h4 { font-size: 1.3em; color: var(--accent-color); margin: 0; }
+        .category-card p { font-size: 0.9em; color: #666; }
+
+        /* Productos Destacados */
+        .featured-products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-bottom: 50px; }
+        .product-card { background-color: var(--white); border-radius: 12px; box-shadow: 0 4px 15px var(--shadow-light); overflow: hidden; transition: transform 0.3s ease, box-shadow 0.3s ease; text-decoration: none; color: var(--text-color); border: 1px solid var(--border-color); }
+        .product-card:hover { transform: translateY(-8px); box-shadow: 0 12px 25px var(--shadow-medium); }
+        .product-card img { width: 100%; height: 200px; object-fit: cover; display: block; transition: transform 0.3s ease; }
+        .product-card:hover img { transform: scale(1.05); }
+        .product-info { padding: 20px; text-align: center; }
+        .product-info h5 { font-size: 1.2em; color: var(--primary-blue); margin-top: 0; margin-bottom: 10px; font-weight: 700; }
+        .product-info .price { font-size: 1.4em; color: var(--accent-color); font-weight: 800; margin-bottom: 15px; }
+        .add-to-cart-btn { background-color: #28a745; color: var(--white); padding: 10px 20px; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 0.95em; transition: background-color 0.3s ease; }
+        .add-to-cart-btn:hover { background-color: #218838; }
+
+        /* Banner de Imagen Promocional */
+        .promo-banner { margin-bottom: 50px; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 20px var(--shadow-medium); position: relative; background-image: url('https://via.placeholder.com/1300x300/0077b6/ffffff?text=Grandes+Ofertas+Solo+Este+Mes'); background-size: cover; background-position: center; min-height: 250px; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--white); }
+        .promo-banner::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.4); border-radius: 12px; }
+        .promo-banner-content { z-index: 1; padding: 20px; }
+        .promo-banner-content h3 { font-family: 'Playfair Display', serif; font-size: 3em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .promo-banner-content p { font-size: 1.2em; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+
+        /* Video Flotante en la Esquina */
+        .floating-video {
+            position: fixed; bottom: 20px; right: 20px; width: 280px; height: 160px; background-color: var(--primary-blue); border-radius: 10px; overflow: hidden; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3); z-index: 1100; border: 2px solid var(--accent-color); transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .floating-video:hover { transform: scale(1.03); }
+        .floating-video .close-btn { position: absolute; top: 5px; right: 10px; color: var(--white); font-size: 1.5em; cursor: pointer; z-index: 10; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); transition: color 0.2s ease; }
+        .floating-video .close-btn:hover { color: #dc3545; }
+        .floating-video iframe { width: 100%; height: 100%; border: none; }
+        
+        /* ================================================= */
+        /* === 4. ESTILOS DEL PIE DE PÁGINA (NUEVO) === */
+        /* ================================================= */
+        .main-footer {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            padding: 40px 60px 20px 60px;
+            margin-top: auto; /* Empuja el footer hacia abajo */
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.2);
+            /* Aseguramos que el footer no tenga el fondo de peces */
+            background-image: none; 
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            max-width: 1300px;
+            margin: 0 auto;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 30px;
+            margin-bottom: 20px;
+        }
+
+        .footer-section {
+            width: 23%; /* Controla el ancho de las columnas */
+            margin-bottom: 20px;
+            min-width: 200px; /* Mínimo para que no se vea estrecho */
+        }
+
+        .footer-section h4 {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            font-weight: 700;
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 5px;
+            display: inline-block;
+        }
+
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 8px;
+        }
+
+        .footer-section a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 0.95em;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--white);
+            text-decoration: underline;
+        }
+
+        .social-icons a {
+            font-size: 1.5em;
+            margin-right: 15px;
+            color: var(--white);
+            transition: color 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            color: var(--accent-color);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            font-size: 0.85em;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Responsividad */
+        @media (max-width: 992px) {
+            .main-content { padding: 20px; }
+            .hero-banner { min-height: 250px; padding: 40px 20px;}
+            .hero-banner h2 { font-size: 2.5em; }
+            .hero-banner p { font-size: 1em; }
+            .section-title { font-size: 2em; }
+            .promo-banner { min-height: 180px; }
+            .promo-banner-content h3 { font-size: 2.2em; }
+            .floating-video { width: 90%; height: 200px; bottom: 10px; right: 5%; left: 5%; }
+            .splash-logo { font-size: 3em; } 
+            
+            /* RESPONSIVIDAD DEL FOOTER */
+            .main-footer {
+                padding: 30px 20px 15px 20px;
+            }
+            .footer-content {
+                flex-direction: column;
+                align-items: center;
+            }
+            .footer-section {
+                width: 100%;
+                text-align: center;
+                margin-bottom: 30px;
+            }
+            .footer-section h4 {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body class="content-hidden"> 
+    <div id="splash-screen">
+        <div class="fish-container">
+            <div class="fish"></div>
+            <div class="fish"></div>
+            <div class="fish"></div>
+            <div class="fish"></div>
+        </div>
+        <h1 class="splash-logo">Go Fishing</h1>
+    </div>
+
+    <header class="main-header">
+        <div class="logo">
+            <h1 class="animated-text">
+                <span>G</span><span>o</span><span> </span><span>F</span><span>i</span><span>s</span><span>h</span><span>i</span><span>n</span><span>g</span>
+            </h1>
+        </div>
+        
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="productos.html">Productos</a></li>
+                <li><a href="ofertas.html">Ofertas</a></li>
+                <li><a href="contacto.html">Contacto</a></li>
+            </ul>
+        </nav>
+        
+        <div class="user-actions">
+            <a href="login.html" class="icon-link" title="Iniciar Sesión / Registrarse">
+                <i class="fas fa-user"></i>
+            </a>
+            
+            <a href="carrito.html" class="icon-link" title="Carrito de Compras">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count">0</span>
+            </a>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        
+        <section class="hero-banner">
+            <h2>¡Tu Tienda de Pesca Online #1!</h2>
+            <p>Descubre miles de productos, desde cañas de casting hasta los últimos señuelos. ¡Equípate como un profesional!</p>
+            <a href="productos.html" class="call-to-action">
+                Comprar Ahora <i class="fas fa-angle-double-right"></i>
+            </a>
+        </section>
+
+        <h3 class="section-title">Explora por Categoría</h3>
+        
+        <section class="category-grid">
+            
+            <a href="productos.html#cañas" class="category-card">
+                <i class="fas fa-fishing-rod"></i> <h4>Cañas y Carretes</h4>
+                <p>Equipos de spinning, baitcasting y fly fishing.</p>
+            </a>
+            
+            <a href="productos.html#senuelos" class="category-card">
+                <i class="fas fa-fish"></i> <h4>Señuelos y Cebo</h4>
+                <p>Lo último en señuelos duros, blandos y jigs.</p>
+            </a>
+            
+            <a href="productos.html#accesorios" class="category-card">
+                <i class="fas fa-toolbox"></i>
+                <h4>Accesorios Esenciales</h4>
+                <p>Cajas, pinzas, líneas, anzuelos y vestimenta técnica.</p>
+            </a>
+            
+            <a href="ofertas.html" class="category-card">
+                <i class="fas fa-bolt"></i>
+                <h4>Ofertas FLASH</h4>
+                <p>Descuentos de hasta el 40% por tiempo limitado.</p>
+            </a>
+            
+        </section>
+
+        <h3 class="section-title">Nuestros Productos Más Populares</h3>
+        <section class="featured-products-grid">
+            
+            <a href="producto-detalle.html?id=1" class="product-card">
+                <img src="https://via.placeholder.com/400x200/004a80/ffffff?text=Ca%C3%B1a+Ultimate" alt="Caña de Pescar Ultimate">
+                <div class="product-info">
+                    <h5>Caña de Pescar Ultimate Pro Series</h5>
+                    <p class="price">$199.99</p>
+                    <span class="add-to-cart-btn">Añadir al Carrito <i class="fas fa-cart-plus"></i></span>
+                </div>
+            </a>
+
+            <a href="producto-detalle.html?id=2" class="product-card">
+                <img src="https://via.placeholder.com/400x200/0077b6/ffffff?text=Carrete+AquaFlow" alt="Carrete de Pesca AquaFlow">
+                <div class="product-info">
+                    <h5>Carrete AquaFlow GT2000</h5>
+                    <p class="price">$129.50</p>
+                    <span class="add-to-cart-btn">Añadir al Carrito <i class="fas fa-cart-plus"></i></span>
+                </div>
+            </a>
+
+            <a href="producto-detalle.html?id=3" class="product-card">
+                <img src="https://via.placeholder.com/400x200/004a80/ffffff?text=Kit+Se%C3%B1uelos" alt="Kit de Señuelos Profesionales">
+                <div class="product-info">
+                    <h5>Kit de Señuelos Profesionales (12 pz)</h5>
+                    <p class="price">$59.99</p>
+                    <span class="add-to-cart-btn">Añadir al Carrito <i class="fas fa-cart-plus"></i></span>
+                </div>
+            </a>
+
+            <a href="producto-detalle.html?id=4" class="product-card">
+                <img src="https://via.placeholder.com/400x200/0077b6/ffffff?text=Chaleco+Flotador" alt="Chaleco Flotador de Pesca">
+                <div class="product-info">
+                    <h5>Chaleco Flotador Ergonómico</h5>
+                    <p class="price">$85.00</p>
+                    <span class="add-to-cart-btn">Añadir al Carrito <i class="fas fa-cart-plus"></i></span>
+                </div>
+            </a>
+            
+        </section>
+
+        <a href="ofertas.html" class="promo-banner" title="Ver Todas las Ofertas">
+            <div class="promo-banner-content">
+                <h3>¡Descuentos Imperdibles en Equipo Premium!</h3>
+                <p>Solo por este mes, aprovecha nuestras ofertas especiales en marcas seleccionadas.</p>
+                <span class="call-to-action" style="background-color: var(--white); color: var(--primary-blue);">
+                    Ver Ofertas <i class="fas fa-arrow-right"></i>
+                </span>
+            </div>
+        </a>
+        
+    </main>
+
+    <div class="floating-video" id="floatingVideo">
+        <span class="close-btn" onclick="document.getElementById('floatingVideo').style.display='none';">&times;</span>
+        <iframe 
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9mb-J2srbCWpt31sYPWMjvqQwzU4S65soVQ&s" 
+            title="Video Corto de Pesca" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+            allowfullscreen>
+        </iframe>
+    </div>
+
+    <footer class="main-footer">
+        <div class="footer-content">
+            
+            <div class="footer-section">
+                <h4>Go Fishing</h4>
+                <p>Tu tienda de confianza para el mejor equipo de pesca. Comprometidos con la calidad y la experiencia del pescador.</p>
+                <div class="social-icons" style="margin-top: 15px;">
+                    <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Navegación</h4>
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="productos.html">Catálogo</a></li>
+                    <li><a href="ofertas.html">Ofertas Exclusivas</a></li>
+                    <li><a href="carrito.html">Mi Carrito</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Ayuda y Legal</h4>
+                <ul>
+                    <li><a href="#">Preguntas Frecuentes</a></li>
+                    <li><a href="#">Política de Devolución</a></li>
+                    <li><a href="#">Términos y Condiciones</a></li>
+                    <li><a href="#">Política de Privacidad</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Contacto</h4>
+                <p><i class="fas fa-phone-alt" style="margin-right: 5px; color: var(--accent-color);"></i> +51 987 654 321</p>
+                <p><i class="fas fa-envelope" style="margin-right: 5px; color: var(--accent-color);"></i> soporte@gofishing.com</p>
+                <p style="margin-top: 10px; font-size: 0.9em;">Lun - Vie: 9:00 - 18:00</p>
+            </div>
+            
+        </div>
+        
+        <div class="footer-bottom">
+            &copy; 2025 Go Fishing. Todos los derechos reservados.
+        </div>
+    </footer>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const splashScreen = document.getElementById('splash-screen');
+            const body = document.body;
+            const splashDuration = 3500; // 3.5 segundos de animación de peces
+            const transitionDuration = 800; // 0.8 segundos de transición CSS
+
+            // 1. Oculta el splash (fade-out) después de la animación de los peces
+            setTimeout(() => {
+                splashScreen.classList.add('fade-out');
+            }, splashDuration); 
+
+            // 2. Transiciona el contenido principal (revelación "ventana abriéndose")
+            setTimeout(() => {
+                // Remueve la clase que oculta el contenido
+                body.classList.remove('content-hidden');
+                // Añade la clase que dispara la animación de "ventana abierta"
+                body.classList.add('reveal-content');
+
+                // 3. Elimina el splash del DOM (después de que el fade-out termine)
+                setTimeout(() => {
+                    if(splashScreen.parentNode) {
+                        splashScreen.parentNode.removeChild(splashScreen);
+                    }
+                }, transitionDuration); 
+
+            }, splashDuration + 100); // Comienza la revelación del contenido 100ms después de que el splash comience a desaparecer.
+        });
+    </script>
+</body>
+</html>

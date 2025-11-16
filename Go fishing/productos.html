@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go Fishing - Catálogo de Productos</title>
+
+    <link rel="icon" href="https://imgur.com/a/Rc3cnrN">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        /* Variables CSS */
+        :root {
+            --primary-blue: #004a80;   /* Azul Marino Fuerte */
+            --light-blue: #e8f7fd;     /* Fondo celestito muy claro para base */
+            --accent-color: #0077b6;   /* Azul Aqua Vibrante para acentos */
+            --text-color: #333333;     /* Texto gris oscuro */
+            --white: #ffffff;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --shadow-medium: rgba(0, 0, 0, 0.15);
+            --border-color: #e0e0e0; 
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+        }
+
+        /* Estilos base */
+        body { 
+            margin: 0; 
+            font-family: 'Montserrat', sans-serif; 
+            background-color: var(--light-blue); 
+            color: var(--text-color); 
+            line-height: 1.6; 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh; 
+            overflow-x: hidden;
+        }
+
+        /* ================================================= */
+        /* === SPLASH SCREEN & REVELACIÓN (Se mantienen) === */
+        /* ================================================= */
+
+        #splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--light-blue); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+            opacity: 1; transition: opacity 0.8s ease-out; 
+        }
+        .fade-out { opacity: 0 !important; visibility: hidden; pointer-events: none; }
+        .splash-text { font-family: 'Playfair Display', serif; font-size: 2.5em; font-weight: 700;
+            color: var(--primary-blue); text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2); margin-top: 20px; }
+        .product-loader { position: relative; font-size: 4em; color: var(--accent-color); }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .product-loader i { animation: spin 1.5s linear infinite; }
+        .content-hidden .main-header, .content-hidden .product-container { opacity: 0; }
+        @keyframes window-open { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        .reveal-content .main-header, .reveal-content .product-container { animation: window-open 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+        
+        /* ================================================= */
+        /* === ESTILOS BASE Y CABECERA (Se mantienen) === */
+        /* ================================================= */
+        .main-header { 
+            background-color: var(--white); box-shadow: 0 2px 10px var(--shadow-light); 
+            padding: 15px 40px; display: flex; justify-content: space-between; 
+            align-items: center; position: sticky; top: 0; z-index: 1000; 
+        }
+        .animated-text { font-family: 'Playfair Display', serif; font-size: 2.2em; font-weight: 700; letter-spacing: 1.5px; color: var(--primary-blue); transition: color 0.3s ease; }
+        .animated-text:hover { color: var(--accent-color); }
+        .main-nav ul { list-style: none; padding: 0; margin: 0; display: flex; }
+        .main-nav li { margin: 0 20px; }
+        .main-nav a { color: var(--text-color); text-decoration: none; font-size: 1.05em; font-weight: 600; padding: 5px 0; position: relative; transition: color 0.3s ease; }
+        .main-nav a::after { content: ''; position: absolute; left: 0; bottom: -5px; width: 0; height: 2px; background-color: var(--accent-color); transition: width 0.3s ease-out; }
+        .main-nav a:hover { color: var(--accent-color); }
+        .main-nav a:hover::after { width: 100%; }
+        .user-actions { display: flex; gap: 25px; }
+        .icon-link { color: var(--primary-blue); text-decoration: none; font-size: 1.6em; position: relative; transition: color 0.3s ease, transform 0.2s ease; }
+        .icon-link:hover { color: var(--accent-color); transform: scale(1.1); }
+        .cart-count { background-color: var(--danger-color); color: var(--white); border-radius: 50%; padding: 3px 7px; font-size: 0.75em; position: absolute; top: -8px; right: -10px; line-height: 1; min-width: 10px; text-align: center; box-shadow: 0 1px 3px var(--shadow-medium); }
+
+
+        /* ================================================= */
+        /* === NUEVOS ESTILOS: BARRA DE FILTRO === */
+        /* ================================================= */
+        .filter-bar {
+            background-color: var(--white);
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px var(--shadow-light);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .filter-group {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group i {
+            color: var(--primary-blue);
+            font-size: 1.3em;
+        }
+
+        .filter-bar input[type="text"],
+        .filter-bar select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .filter-bar input[type="text"]:focus,
+        .filter-bar select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 5px rgba(0, 119, 182, 0.2);
+        }
+
+        /* Estilos del Catálogo (Grid y Tarjeta) */
+
+        .product-container { max-width: 1300px; margin: 40px auto; padding: 20px; flex-grow: 1; }
+        .product-title { font-family: 'Playfair Display', serif; font-size: 3em; color: var(--primary-blue); margin-bottom: 40px; text-align: center; }
+        .category-header { font-family: 'Playfair Display', serif; font-size: 2.2em; color: var(--accent-color); border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; margin: 40px 0 20px 0; text-align: left; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; margin-bottom: 50px; }
+        .product-card { background-color: var(--white); border-radius: 12px; box-shadow: 0 4px 15px var(--shadow-light); overflow: hidden; transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.5s ease; position: relative; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px var(--shadow-medium); }
+        .product-image-wrapper { height: 220px; overflow: hidden; border-bottom: 1px solid var(--border-color); }
+        .product-image-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .product-card:hover img { transform: scale(1.05); }
+        .product-details { padding: 20px; text-align: center; }
+        .product-category-tag { font-size: 0.85em; color: var(--accent-color); text-transform: uppercase; font-weight: 700; margin-bottom: 5px; }
+        
+        /* === ESTILO MEJORADO DEL NOMBRE DEL PRODUCTO === */
+        .product-name {
+            font-size: 1.15em; /* Más pequeño para mejor estilo */
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin: 8px 0; /* Menos margen vertical */
+            height: 48px; /* Altura ajustada para 2 líneas */
+            overflow: hidden;
+            line-height: 1.25;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2; /* Limita a 2 líneas */
+            -webkit-box-orient: vertical;
+        }
+
+        .product-price { font-size: 1.8em; font-weight: 800; color: var(--danger-color); margin: 15px 0 20px 0; }
+        .add-to-cart-btn { width: 100%; padding: 12px; background-color: var(--success-color); color: var(--white); border: none; border-radius: 50px; font-size: 1em; font-weight: 700; cursor: pointer; transition: background-color 0.3s ease, transform 0.2s ease; }
+        .add-to-cart-btn:hover { background-color: #1e7e34; transform: scale(1.02); }
+
+        /* Estilo para productos ocultos por el filtro */
+        .product-card.hidden {
+            display: none !important;
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        /* Mensaje de No Resultados */
+        #no-results-message {
+            text-align: center;
+            grid-column: 1 / -1; /* Ocupa todo el ancho */
+            padding: 50px;
+            font-size: 1.5em;
+            color: var(--text-color);
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px var(--shadow-light);
+            display: none; /* Oculto por defecto */
+        }
+        #no-results-message i {
+            color: var(--danger-color);
+            margin-right: 15px;
+        }
+
+
+        /* ================================================= */
+        /* === RESPONSIVIDAD === */
+        /* ================================================= */
+        @media (max-width: 992px) {
+            .filter-bar {
+                flex-direction: column;
+                padding: 15px;
+                gap: 15px;
+            }
+            .filter-group {
+                width: 100%;
+            }
+        }
+        @media (max-width: 768px) {
+            .product-container { margin: 20px auto; padding: 10px; }
+            .product-title { font-size: 2.2em; margin-bottom: 20px; }
+            .category-header { font-size: 1.8em; }
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body class="content-hidden">
+
+    <div id="splash-screen">
+        <div class="product-loader">
+            <i class="fas fa-fish"></i>
+        </div>
+        <h1 class="splash-text">Cargando la mejor selección...</h1>
+    </div>
+
+    <header class="main-header">
+        <div class="logo">
+            <h1 class="animated-text">
+                <span>G</span><span>o</span><span> </span><span>F</span><span>i</span><span>s</span><span>h</span><span>i</span><span>n</span><span>g</span>
+            </h1>
+        </div>
+        
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index2.html">Inicio</a></li>
+                <li><a href="productos.html">Productos</a></li>
+                <li><a href="ofertas.html">Ofertas</a></li>
+                <li><a href="contacto.html">Contacto</a></li>
+            </ul>
+        </nav>
+        
+        <div class="user-actions">
+            <a href="login.html" class="icon-link" title="Iniciar Sesión / Registrarse">
+                <i class="fas fa-user"></i>
+            </a>
+            
+            <a href="carrito.html" class="icon-link" title="Carrito de Compras">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count">2</span> 
+            </a>
+        </div>
+    </header>
+    
+    <main class="product-container">
+        <h2 class="product-title">Explora Nuestro Equipo de Pesca Premium</h2>
+
+        <div class="filter-bar">
+            <div class="filter-group" style="flex: 2;">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="Buscar por nombre de producto..." onkeyup="applyFilters()">
+            </div>
+            
+            <div class="filter-group">
+                <i class="fas fa-tags"></i>
+                <select id="category-filter" onchange="applyFilters()">
+                    <option value="all">Todas las Categorías</option>
+                    <option value="cañas">Cañas</option>
+                    <option value="carretes">Carretes</option>
+                    <option value="señuelos">Señuelos y Cebos</option>
+                    <option value="lineas">Líneas e Hilos</option>
+                    <option value="herramientas">Herramientas y Accesorios</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="product-list">
+            
+            <h3 class="category-header" data-category="cañas">Cañas de Pescar</h3>
+            <div class="product-grid" id="grid-cañas">
+                
+                <div class="product-card" data-category="cañas">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1627885061329-87a15170d103?q=80&w=260&auto=format&fit=crop" alt="Caña de pescar de fibra de carbono"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Cañas</p>
+                        <h3 class="product-name">Caña de Fibra de Carbono 'Pro Master' 7 Pies</h3>
+                        <p class="product-price">$299.99</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="cañas">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1627885061329-87a15170d103?q=80&w=260&auto=format&fit=crop&h=220&crop=center,right&fit=crop" alt="Caña de pescar telescópica"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Cañas</p>
+                        <h3 class="product-name">Caña Telescópica 'Traveler' Ultra-Ligera 6 Pies</h3>
+                        <p class="product-price">$119.50</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="cañas">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1627885061329-87a15170d103?q=80&w=260&auto=format&fit=crop&h=220&crop=center,left&fit=crop" alt="Caña de pescar para trolling"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Cañas</p>
+                        <h3 class="product-name">Caña 'Deep Sea' para Trolling Pesado 100 Lb</h3>
+                        <p class="product-price">$450.00</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="category-header" data-category="carretes">Carretes</h3>
+            <div class="product-grid" id="grid-carretes">
+                <div class="product-card" data-category="carretes">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1628172828784-5f532a22026d?q=80&w=260&auto=format&fit=crop" alt="Carrete de pesca plateado"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Carretes</p>
+                        <h3 class="product-name">Carrete de Spinning 'AquaFlow' Serie GT3000</h3>
+                        <p class="product-price">$149.50</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="carretes">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1628172828784-5f532a22026d?q=80&w=260&auto=format&fit=crop&h=220&crop=center,left&fit=crop" alt="Carrete de pesca para baitcasting"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Carretes</p>
+                        <h3 class="product-name">Carrete de Baitcasting 'Precision X1'</h3>
+                        <p class="product-price">$195.99</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="carretes">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1628172828784-5f532a22026d?q=80&w=260&auto=format&fit=crop&h=220&crop=center,right&fit=crop" alt="Carrete de pesca para mosca"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Carretes</p>
+                        <h3 class="product-name">Carrete para Pesca con Mosca 'Fly Deluxe'</h3>
+                        <p class="product-price">$99.00</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="category-header" data-category="señuelos">Señuelos y Cebos</h3>
+            <div class="product-grid" id="grid-señuelos">
+                <div class="product-card" data-category="señuelos">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1546820521-ad775084993a?q=80&w=260&auto=format&fit=crop" alt="Señuelos de silicona de colores"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Señuelos</p>
+                        <h3 class="product-name">Kit de Señuelos Blandos 'RealFish' (50 Piezas)</h3>
+                        <p class="product-price">$45.99</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="señuelos">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1546820521-ad775084993a?q=80&w=260&auto=format&fit=crop&h=220&crop=center,top&fit=crop" alt="Señuelo de superficie tipo popper"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Señuelos</p>
+                        <h3 class="product-name">Popper de Superficie 'TopWater' 10g</h3>
+                        <p class="product-price">$18.50</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="señuelos">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1546820521-ad775084993a?q=80&w=260&auto=format&fit=crop&h=220&crop=center,bottom&fit=crop" alt="Cubo de carnada viva"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Carnadas</p>
+                        <h3 class="product-name">Pastillas de Carnada Artificial 'AromaMax'</h3>
+                        <p class="product-price">$25.00</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="category-header" data-category="lineas">Líneas e Hilos</h3>
+            <div class="product-grid" id="grid-lineas">
+                <div class="product-card" data-category="lineas">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1627027479701-443b749666c8?q=80&w=260&auto=format&fit=crop" alt="Carrete de línea de pesca trenzada"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Líneas</p>
+                        <h3 class="product-name">Línea Trenzada 'TitanForce' 300m (30 lb)</h3>
+                        <p class="product-price">$35.00</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="lineas">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1627027479701-443b749666c8?q=80&w=260&auto=format&fit=crop&h=220&crop=center,left&fit=crop" alt="Carrete de hilo de monofilamento"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Hilos</p>
+                        <h3 class="product-name">Hilo de Monofilamento 'ClearWater' 500m</h3>
+                        <p class="product-price">$19.99</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="lineas">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1627027479701-443b749666c8?q=80&w=260&auto=format&fit=crop&h=220&crop=center,right&fit=crop" alt="Hilo de fluorocarbono"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Líneas</p>
+                        <h3 class="product-name">Línea de Fluorocarbono 'Invisible' 100m</h3>
+                        <p class="product-price">$49.00</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="category-header" data-category="herramientas">Herramientas y Accesorios</h3>
+            <div class="product-grid" id="grid-herramientas">
+                <div class="product-card" data-category="herramientas">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1614948816409-2b0475b75f53?q=80&w=260&auto=format&fit=crop" alt="Cuchillo de filetear con mango de madera"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Herramientas</p>
+                        <h3 class="product-name">Cuchillo para Filetear 'Razor Edge' de 7 Pulgadas</h3>
+                        <p class="product-price">$39.95</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="herramientas">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1596708779032-4467576f3f00?q=80&w=260&auto=format&fit=crop" alt="Kit de anzuelos de varios tamaños"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Accesorios</p>
+                        <h3 class="product-name">Paquete de Anzuelos 'Barracuda' (100 Unidades)</h3>
+                        <p class="product-price">$19.99</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="herramientas">
+                    <div class="product-image-wrapper"><img src="https://images.unsplash.com/photo-1542861623-e408d249f057?q=80&w=260&auto=format&fit=crop" alt="Caja de aparejos de pesca abierta"></div>
+                    <div class="product-details">
+                        <p class="product-category-tag">Almacenamiento</p>
+                        <h3 class="product-name">Caja de Aparejos 'TackleBox' Deluxe Grande</h3>
+                        <p class="product-price">$75.00</p>
+                        <button class="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Añadir</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="no-results-message">
+                <i class="fas fa-exclamation-triangle"></i> No se encontraron productos que coincidan con tu búsqueda.
+            </div>
+            
+        </div>
+    </main>
+    
+    <script>
+        // Función principal de filtrado, llamada por los eventos onkeyup y onchange
+        function applyFilters() {
+            const searchInput = document.getElementById('search-input').value.toLowerCase();
+            const categoryFilter = document.getElementById('category-filter').value;
+            const productCards = document.querySelectorAll('.product-card');
+            const categoryHeaders = document.querySelectorAll('.category-header');
+            const noResultsMessage = document.getElementById('no-results-message');
+            
+            let totalVisibleProducts = 0;
+            const categoryVisibility = {}; // Para rastrear si hay productos visibles en cada categoría
+
+            // Inicializar la visibilidad de las categorías
+            categoryHeaders.forEach(header => {
+                categoryVisibility[header.dataset.category] = false;
+            });
+
+            productCards.forEach(card => {
+                const productName = card.querySelector('.product-name').textContent.toLowerCase();
+                const productCategory = card.dataset.category;
+                const isSearchMatch = productName.includes(searchInput);
+                const isCategoryMatch = categoryFilter === 'all' || productCategory === categoryFilter;
+
+                if (isSearchMatch && isCategoryMatch) {
+                    card.classList.remove('hidden');
+                    card.style.display = 'block';
+                    totalVisibleProducts++;
+                    categoryVisibility[productCategory] = true;
+                } else {
+                    card.classList.add('hidden');
+                    card.style.display = 'none';
+                }
+            });
+
+            // Mostrar u ocultar los títulos de categoría y la rejilla
+            categoryHeaders.forEach(header => {
+                const category = header.dataset.category;
+                const grid = document.getElementById(`grid-${category}`);
+                
+                // Si la categoría seleccionada no es 'all', solo mostramos el título de esa categoría.
+                // Si es 'all', mostramos los títulos solo si tienen productos visibles.
+                if (categoryFilter === 'all' || category === categoryFilter) {
+                    if (categoryVisibility[category]) {
+                        header.style.display = 'block';
+                        grid.style.display = 'grid'; // Mostrar el grid si hay items visibles
+                    } else {
+                        header.style.display = 'none';
+                        grid.style.display = 'none';
+                    }
+                } else {
+                    header.style.display = 'none';
+                    grid.style.display = 'none';
+                }
+            });
+
+            // Mostrar u ocultar el mensaje de no resultados
+            if (totalVisibleProducts === 0) {
+                noResultsMessage.style.display = 'block';
+            } else {
+                noResultsMessage.style.display = 'none';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            /* ======================================= */
+            /* === LÓGICA DE SPLASH Y REVELACIÓN === */
+            /* ======================================= */
+            const splashScreen = document.getElementById('splash-screen');
+            const body = document.body;
+            const SPLASH_DURATION = 1800; 
+            const REVEAL_DURATION = 800;  
+
+            // Ocultar Splash
+            setTimeout(() => {
+                splashScreen.classList.add('fade-out');
+            }, SPLASH_DURATION); 
+
+            // Revelar Contenido
+            setTimeout(() => {
+                body.classList.remove('content-hidden');
+                body.classList.add('reveal-content');
+
+                setTimeout(() => {
+                    if(splashScreen.parentNode) {
+                        splashScreen.parentNode.removeChild(splashScreen);
+                    }
+                    // Aplicar filtros al final de la carga para asegurar la correcta visibilidad inicial
+                    applyFilters(); 
+                }, REVEAL_DURATION); 
+
+            }, SPLASH_DURATION + 100); 
+
+            /* ======================================= */
+            /* === LÓGICA DE INTERACCIÓN DE PRODUCTOS === */
+            /* ======================================= */
+            document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const originalText = button.innerHTML;
+                    
+                    // 1. Animación de feedback
+                    button.innerHTML = '<i class="fas fa-check"></i> ¡Añadido!';
+                    button.style.backgroundColor = '#00a651'; 
+                    button.style.transform = 'scale(1.05)';
+                    button.disabled = true;
+
+                    // 2. Volver al estado normal después de 1 segundo
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                        button.style.backgroundColor = 'var(--success-color)';
+                        button.style.transform = 'scale(1)';
+                        button.disabled = false;
+                    }, 1000); 
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>
